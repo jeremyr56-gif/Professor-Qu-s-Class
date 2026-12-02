@@ -12,6 +12,12 @@ p.sub{margin:0;color:var(--muted);font-size:.875rem;line-height:1.5}
 .filters{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-top:16px;font-size:.8125rem}
 .filters .grp{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 #progChips{flex-basis:100%}
+.about{flex-basis:100%;font-size:.75rem;color:var(--muted)}
+.about summary{cursor:pointer;display:inline-block;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.about summary:hover{color:var(--fg)}
+.about summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.about p{margin:6px 0 0;line-height:1.5}
+
 .filters label.t{color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:.6875rem}
 .chip{font:inherit;color:var(--muted);background:transparent;border:1px solid var(--rule);padding:4px 10px;cursor:pointer;border-radius:999px}
 .chip::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px;opacity:.45}
@@ -43,6 +49,8 @@ select{font:inherit;color:var(--fg);background:var(--chip);border:1px solid var(
 .lk:hover{color:var(--fg)}
 .li{display:flex;align-items:baseline;gap:8px;width:100%;text-align:left;font:inherit;color:var(--fg);background:none;border:0;border-bottom:1px solid var(--rule);padding:6px 2px;cursor:pointer}
 .li:hover{background:var(--chip)}
+.li[data-act="prog"]:hover>span:first-of-type,.li[data-act="funder"]:hover>span:first-of-type{text-decoration:underline;text-underline-offset:2px}
+.li[data-act="prog"] .sub{text-decoration:none}
 .li .r{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:8px}
 .li .sub{display:block;color:var(--muted);font-size:.75rem}
 .d{flex:none;width:8px;height:8px;border-radius:50%;background:var(--node);transform:translateY(-1px)}
@@ -82,13 +90,15 @@ svg{width:100%;height:100%;display:block;touch-action:none}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200..600&display=swap">
 <div class="wrap">
-<h1>DDF funder network</h1>
+<h1>DDF Funders Network</h1>
 <div class="filters">
   <div class="grp" id="progChips" role="group" aria-label="DDF program"><label class="t">DDF program</label></div>
+  <details class="about" id="about"><summary>About this data</summary><p>Each dot represents a funder that has joined DDF in a multi-funder program. Edge weight sums the total size ($M) of each program a funder shares with DDF (or with another funder, for light lines), not the funder's own contribution, which is mostly undisclosed. Year is the program's launch year; programs with no confirmed start year count as undated. Dot color is the DDF program a funder supports; funders in several programs are gray. Dot size is each funder's total assets in $B (11 funders; most recent figure found, years vary). Hollow dots are funders I could not verify and are drawn at one small size; DDF is fixed. Source data: the "Pooled programs" sheet, compiled from public announcements.</p></details>
   <div class="grp"><label class="t" for="yFrom">Launched</label>
     <select id="yFrom"></select><span>to</span><select id="yTo"></select>
     <label class="und"><input type="checkbox" id="undated" checked> include undated</label></div>
   <button class="chip play" id="play" type="button" aria-label="Play timeline by launch year">Play</button>
+  <button class="chip play" id="reset" type="button" aria-label="Clear highlight">Reset</button>
 </div>
 <div class="stage">
 <div id="chart"><div id="empty">No programs match these filters.</div><div id="year" aria-hidden="true"></div>
@@ -105,7 +115,6 @@ svg{width:100%;height:100%;display:block;touch-action:none}
 <span><i class="dot"></i>Hollow: assets not verified</span>
 <span>Click a funder to pin its details, or use the counts at top right to browse lists. Drag to move.</span>
 </div>
-<p class="note">Edge weight sums the total size ($M) of each program a funder shares with DDF (or with another funder, for light lines), not the funder's own contribution, which is mostly undisclosed. Year is the program's launch year; programs with no confirmed start year count as undated. Dot color is the DDF program a funder supports; funders in several programs are gray. Dot size is each funder's total assets in $B (11 funders; most recent figure found, years vary). Hollow dots are funders I could not verify and are drawn at one small size; DDF is fixed. Source data: the "Pooled programs" sheet, compiled from public announcements.</p>
 </div>
 <div id="tip"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
@@ -168,6 +177,7 @@ function startPlay(){
   step();tid=setInterval(step,800);
 }
 playBtn.onclick=()=>{playing?stopPlay(true):startPlay();};
+document.getElementById("reset").onclick=()=>{sel=null;selProg=null;selLink=null;render();};
 const box=document.getElementById("chart");
 const W=()=>box.clientWidth,H=()=>box.clientHeight;
 const svg=d3.select(box).append("svg").on("click",()=>{sel=null;selProg=null;selLink=null;render();});
@@ -291,10 +301,11 @@ function update(){
   nodeSel.attr("class",d=>"node"+(!d.ddf&&d.progs.length>=2?" mp":"")+(d.ddf?" ddf":(ASSETS[d.id]?"":" na")+" a-"+(new Set(d.progs.map(x=>x.a)).size===1?AREAKEY[d.progs[0].a]:"multi")));
   nodeSel.select("circle").attr("r",R);
   nodeSel.select("text").attr("dy",d=>-(R(d)+4)).text(d=>d.ddf?"DDF":d.id);
-  nodeSel.call(d3.drag()
-    .on("start",(e,d)=>{if(!e.active)sim.alphaTarget(.3).restart();d.fx=d.x;d.fy=d.y})
-    .on("drag",(e,d)=>{d.fx=e.x;d.fy=e.y})
-    .on("end",(e,d)=>{if(!e.active)sim.alphaTarget(0);d.fx=null;d.fy=null}));
+  let moved=false;
+  nodeSel.call(d3.drag().clickDistance(5)
+    .on("start",()=>{moved=false;})
+    .on("drag",(e,d)=>{if(!moved){moved=true;if(!e.active)sim.alphaTarget(.3).restart();}d.fx=e.x;d.fy=e.y;})
+    .on("end",(e,d)=>{if(moved&&!e.active)sim.alphaTarget(0);d.fx=null;d.fy=null;}));
   nodeSel.on("mousemove",(e,d)=>{
     let h;
     if(d.ddf)h=`<b>Doris Duke Foundation</b><br>${m.size} partner funders across ${ps.length} programs`;
