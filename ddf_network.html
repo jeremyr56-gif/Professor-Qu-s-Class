@@ -130,8 +130,8 @@ const programs=[
 ["Tribal Nations Conservation Pledge","Environment",2023,102.5,["Christensen","Moore","Packard","Walton","Hewlett","Wyss","Kaplan Fund","Wilburforce","Alaska Conservation","Decolonizing Wealth","Resources Legacy","Re:wild","Water Foundation"]],
 ["Landscape Conservation Catalyst Fund","Environment",2019,null,["Hewlett"]],
 ["Woven Lands Initiative","Environment",null,null,["Margaret A. Cargill"]],
-["Pathways for Health Research","Medical Research",2024,null,["Amer. Cancer Society","Amer. Heart Assoc.","Burroughs Wellcome","Dana","Donaghue","Prebys","Robertson","Komen"]],
-["COVID-19 Fund to Retain Clinical Scientists","Medical Research",2021,10,["Amer. Heart Assoc.","Burroughs Wellcome","Templeton","Rita Allen","Walder"]],
+["Pathways for Health Research","Medical Research",2024,null,["American Cancer Society","American Heart Association","Burroughs Wellcome Fund","Dana Foundation","Donaghue Foundation","Prebys Foundation","Robertson Foundation","Susan G. Komen"]],
+["COVID-19 Fund to Retain Clinical Scientists","Medical Research",2021,10,["American Heart Association","Burroughs Wellcome Fund","Templeton","Rita Allen","Walder"]],
 ["OPT-In for Families","Child Well-being",2024,33,["Duke Endowment","Aviv"]],
 ["W.T. Grant Institutional Challenge","Child Well-being",null,2.6,["W.T. Grant","Spencer","Bezos Family","Casey"]],
 ["Think of Us (Audacious Project)","Child Well-being",2023,47.5,["Casey","Hilton","Aviv"]]
@@ -140,7 +140,7 @@ const AREAS=["Arts","Environment","Medical Research","Child Well-being"];
 const AREAKEY={"Arts":"arts","Environment":"env","Medical Research":"med","Child Well-being":"child"};
 const DDF="Doris Duke Foundation";
 // Total assets, $B, from latest figures found (see note). Funders not listed have no verified figure.
-const ASSETS={"Ford":[17.5,"latest IRS filing"],"Hewlett":[14.2,"latest IRS filing"],"Moore":[11.5,"latest IRS filing"],"MacArthur":[9.3,"latest IRS filing"],"Packard":[8.5,"latest IRS filing"],"Mellon":[7.8,"latest IRS filing"],"Hilton":[7.36,"FY2024"],"Duke Endowment":[3.57,"FY2024"],"Casey":[2.29,"FY2024"],"Margaret A. Cargill":[9.2,"older figure, approximate"],"Burroughs Wellcome":[0.886,"FY2025"]};
+const ASSETS={"Ford":[17.5,"latest IRS filing"],"Hewlett":[14.2,"latest IRS filing"],"Moore":[11.5,"latest IRS filing"],"MacArthur":[9.3,"latest IRS filing"],"Packard":[8.5,"latest IRS filing"],"Mellon":[7.8,"latest IRS filing"],"Hilton":[7.36,"FY2024"],"Duke Endowment":[3.57,"FY2024"],"Casey":[2.29,"FY2024"],"Margaret A. Cargill":[9.2,"older figure, approximate"],"Burroughs Wellcome Fund":[0.886,"FY2025"]};
 const R=d=>d.ddf?14:(ASSETS[d.id]?3+Math.sqrt(ASSETS[d.id][0])*1.7:3.5);
 const state={areas:new Set(AREAS),from:2008,to:2026,undated:true};
 
