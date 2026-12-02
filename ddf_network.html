@@ -46,6 +46,10 @@ select{font:inherit;color:var(--fg);background:var(--chip);border:1px solid var(
 #pin .sec{margin-top:14px}
 #pin .sec h2{margin-bottom:4px}
 .lk{font:inherit;color:var(--muted);background:none;border:0;padding:0;cursor:pointer}
+#pin .meta{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+#pin .ext{color:var(--accent);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+#pin .np{margin-top:2px}
+#pin .np b{font-weight:600}
 .lk:hover{color:var(--fg)}
 .li{display:flex;align-items:baseline;gap:8px;width:100%;text-align:left;font:inherit;color:var(--fg);background:none;border:0;border-bottom:1px solid var(--rule);padding:6px 2px;cursor:pointer}
 .li:hover{background:var(--chip)}
@@ -60,6 +64,7 @@ svg{width:100%;height:100%;display:block;touch-action:none}
 .link{stroke:var(--edge);stroke-opacity:.55;fill:none}
 .link.nd{stroke-dasharray:3 3}
 .link.ff{stroke:var(--eff);stroke-opacity:.13}
+.link.ff.pf{stroke:var(--eff);stroke-opacity:.3}
 .link.ff.hot{stroke-opacity:.35}
 .node.a-arts{--c:var(--c-arts)}.node.a-env{--c:var(--c-env)}.node.a-med{--c:var(--c-med)}.node.a-child{--c:var(--c-child)}
 .node circle{fill:var(--c,var(--node))}
@@ -73,8 +78,9 @@ svg{width:100%;height:100%;display:block;touch-action:none}
 .link.hot{stroke:var(--edge);stroke-opacity:.5}
 .hit{stroke:transparent;stroke-width:10;fill:none;cursor:pointer}
 .node{cursor:pointer}.node.ddf{cursor:default}
-.node:not(.ddf):hover circle{stroke:var(--fg);stroke-width:1.5}
-.node.sel circle{stroke:var(--fg);stroke-width:2.5}
+.node:not(.ddf):hover circle:not(.tap){stroke:var(--fg);stroke-width:1.5}
+.node.sel circle:not(.tap){stroke:var(--fg);stroke-width:2.5}
+.node circle.tap{fill:transparent!important;stroke:none!important}
 .node.sel text{font-weight:500}
 #tip{position:fixed;pointer-events:none;background:var(--bg);color:var(--fg);border:1px solid var(--rule);padding:8px 10px;font-size:12px;line-height:1.45;max-width:260px;display:none;z-index:5}
 #tip b{font-weight:500;-webkit-font-smoothing:antialiased}
@@ -129,7 +135,7 @@ const programs=[
 ["MAP Fund","Arts",2008,null,["Mellon","Jerome","Gilman","Walder"]],
 ["Tribal Nations Conservation Pledge","Environment",2023,102.5,["Christensen","Moore","Packard","Walton","Hewlett","Wyss","Kaplan Fund","Wilburforce","Alaska Conservation","Decolonizing Wealth","Resources Legacy","Re:wild","Water Foundation"]],
 ["Landscape Conservation Catalyst Fund","Environment",2019,null,["Hewlett"]],
-["Woven Lands Initiative","Environment",null,null,["Margaret A. Cargill"]],
+["Woven Lands Initiative","Environment",null,null,["Margaret A. Cargill","Tribal Lands Conservation Fund","National Fish and Wildlife Foundation","U.S. Forest Service"]],
 ["Pathways for Health Research","Medical Research",2024,null,["American Cancer Society","American Heart Association","Burroughs Wellcome Fund","Dana Foundation","Donaghue Foundation","Prebys Foundation","Robertson Foundation","Susan G. Komen"]],
 ["COVID-19 Fund to Retain Clinical Scientists","Medical Research",2021,10,["American Heart Association","Burroughs Wellcome Fund","Templeton","Rita Allen","Walder"]],
 ["OPT-In for Families","Child Well-being",2024,33,["Duke Endowment","Aviv"]],
@@ -141,13 +147,15 @@ const AREAKEY={"Arts":"arts","Environment":"env","Medical Research":"med","Child
 const DDF="Doris Duke Foundation";
 // Total assets, $B, from latest figures found (see note). Funders not listed have no verified figure.
 const ASSETS={"Ford":[17.5,"latest IRS filing"],"Hewlett":[14.2,"latest IRS filing"],"Moore":[11.5,"latest IRS filing"],"MacArthur":[9.3,"latest IRS filing"],"Packard":[8.5,"latest IRS filing"],"Mellon":[7.8,"latest IRS filing"],"Hilton":[7.36,"FY2024"],"Duke Endowment":[3.57,"FY2024"],"Casey":[2.29,"FY2024"],"Margaret A. Cargill":[9.2,"older figure, approximate"],"Burroughs Wellcome Fund":[0.886,"FY2025"]};
-const R=d=>d.ddf?14:(ASSETS[d.id]?3+Math.sqrt(ASSETS[d.id][0])*1.7:3.5);
+// Funder websites (only those I'm confident of; others show no link)
+const WEB={"Ford":"https://www.fordfoundation.org","Lumina":"https://www.luminafoundation.org","MacArthur":"https://www.macfound.org","Mellon":"https://www.mellon.org","Mozilla":"https://foundation.mozilla.org","Omidyar Network":"https://omidyar.com","Packard":"https://www.packard.org","Siegel":"https://www.siegelendowment.org","Hewlett":"https://hewlett.org","Warhol":"https://warholfoundation.org","Jerome":"https://www.jeromefdn.org","Gilman":"https://howardgilmanfoundation.org","Christensen":"https://www.christensenfund.org","Moore":"https://www.moore.org","Walton":"https://www.waltonfamilyfoundation.org","Wyss":"https://www.wyssfoundation.org","Kaplan Fund":"https://www.jmkfund.org","Wilburforce":"https://www.wilburforce.org","Alaska Conservation":"https://alaskaconservation.org","Decolonizing Wealth":"https://decolonizingwealth.com","Resources Legacy":"https://resourceslegacyfund.org","Re:wild":"https://www.rewild.org","Water Foundation":"https://waterfdn.org","Margaret A. Cargill":"https://www.macphilanthropies.org","American Cancer Society":"https://www.cancer.org","American Heart Association":"https://www.heart.org","Burroughs Wellcome Fund":"https://www.bwfund.org","Dana Foundation":"https://dana.org","Donaghue Foundation":"https://donaghue.org","Prebys Foundation":"https://www.prebysfoundation.org","Susan G. Komen":"https://www.komen.org","Templeton":"https://www.templeton.org","Rita Allen":"https://www.ritaallenfoundation.org","Duke Endowment":"https://www.dukeendowment.org","Aviv":"https://www.avivfoundation.org","W.T. Grant":"https://wtgrantfoundation.org","Spencer":"https://www.spencer.org","Bezos Family":"https://bezosfamilyfoundation.org","Casey":"https://www.aecf.org","Hilton":"https://www.hiltonfoundation.org","Tribal Lands Conservation Fund":"https://www.firstnations.org/tlcfund/","National Fish and Wildlife Foundation":"https://www.nfwf.org","U.S. Forest Service":"https://www.fs.usda.gov"};
+const R=d=>d.ddf?16:(ASSETS[d.id]?5+Math.sqrt(ASSETS[d.id][0])*2:5.5);
 const state={areas:new Set(AREAS),from:2008,to:2026,undated:true};
 
 // controls
 const chips=document.getElementById("progChips");
 AREAS.forEach(a=>{const b=document.createElement("button");b.className="chip";b.type="button";b.style.setProperty("--c",`var(--c-${AREAKEY[a]})`);b.textContent=a;b.setAttribute("aria-pressed","true");
-  b.onclick=()=>{stopPlay(false);state.areas.has(a)?state.areas.delete(a):state.areas.add(a);b.setAttribute("aria-pressed",state.areas.has(a));update();};chips.appendChild(b);});
+  b.onclick=()=>{stopPlay(false);state.areas.has(a)?state.areas.delete(a):state.areas.add(a);b.setAttribute("aria-pressed",state.areas.has(a));mode="programs";sel=null;selProg=null;selLink=null;update();};chips.appendChild(b);});
 const yF=document.getElementById("yFrom"),yT=document.getElementById("yTo");
 for(let y=2008;y<=2026;y++){yF.add(new Option(y,y));yT.add(new Option(y,y));}
 yF.value=2008;yT.value=2026;
@@ -186,7 +194,7 @@ const gl=root.append("g"),gh=root.append("g"),gn=root.append("g");
 svg.call(d3.zoom().scaleExtent([.4,5]).on("zoom",e=>root.attr("transform",e.transform))).on("dblclick.zoom",null);
 const wid=(w,ff)=>ff?(w?.6+Math.sqrt(w)*0.12:.7):(w?1.2+Math.sqrt(w)*0.32:1);
 let nodes=[],links=[],nodeSel,linkSel,hitSel;
-const sim=d3.forceSimulation().force("charge",d3.forceManyBody().strength(-90)).force("collide",d3.forceCollide(d=>R(d)+14)).force("center",d3.forceCenter(W()/2,H()/2));
+const sim=d3.forceSimulation().force("charge",d3.forceManyBody().strength(-90)).force("collide",d3.forceCollide(d=>R(d)+10)).force("center",d3.forceCenter(W()/2,H()/2));
 const tip=document.getElementById("tip");
 const panel=document.getElementById("panel"),pin=document.getElementById("pin"),btnF=document.getElementById("btnF"),btnP=document.getElementById("btnP");
 let sel=null,selProg=null,selLink=null,mode=null,cur={ps:[],m:new Map()};
@@ -200,14 +208,14 @@ function focus(d){
 function focusProg(name){
   const fs=new Set(programs.find(p=>p[0]===name)[4]);
   nodeSel.classed("dim",n=>!n.ddf&&!fs.has(n.id));
-  linkSel.classed("dim",l=>!l.progs.some(x=>x.p===name)).classed("hot",false);
+  linkSel.classed("dim",l=>!l.progs.some(x=>x.p===name)).classed("hot",false).classed("pf",l=>l.ff&&l.progs.some(x=>x.p===name));
 }
 function focusLink(l){
   const ids=new Set([lname(l.source),lname(l.target)]);
   nodeSel.classed("dim",n=>!ids.has(n.ddf?"DDF":n.id));
   linkSel.classed("dim",x=>x!==l).classed("hot",x=>x===l);
 }
-function refocus(){if(!nodeSel||!linkSel)return;if(selLink)focusLink(selLink);else if(selProg)focusProg(selProg);else focus(sel);}
+function refocus(){if(!nodeSel||!linkSel)return;linkSel.classed("pf",false);if(selLink)focusLink(selLink);else if(selProg)focusProg(selProg);else focus(sel);}
 function setSel(d){sel=d;selLink=null;if(d){selProg=null;mode="funders";}render();}
 function linkView(){
   const A=lname(selLink.source),B=lname(selLink.target),tot=selLink.progs.reduce((s,x)=>s+(x.t||0),0);
@@ -228,8 +236,8 @@ function funderList(){
 function funderView(){
   const co=links.filter(l=>l.ff&&(l.source===sel||l.target===sel)).map(l=>(l.source===sel?l.target:l.source).id).sort();
   const a=ASSETS[sel.id];
-  return head(true,"Back to funders list")+`<div><b style="font-size:.9375rem">${esc(sel.id)}</b></div><div>${a?`Assets $${a[0]}B (${esc(a[1])})`:"Assets not verified"}</div>`
-   +`<div class="sec"><h2>Programs (${sel.progs.length})</h2>`+sel.progs.map(x=>`<button class="li" data-act="prog" data-v="${attr(x.p)}" type="button"><i class="d" style="background:var(--c-${AREAKEY[x.a]})"></i><span>${esc(x.p)}<span class="sub">${esc(x.a)} · ${fmtP(x)}</span></span></button>`).join("")+`</div>`
+  return head(true,"Back to funders list")+`<div><b style="font-size:.9375rem">${esc(sel.id)}</b></div><div class="meta"><span>${a?`Assets $${a[0]}B (${esc(a[1])})`:"Assets not verified"}</span>${WEB[sel.id]?`<a class="ext" href="${WEB[sel.id]}" target="_blank" rel="noopener">Website</a>`:""}</div><div class="np"><b>${sel.progs.length}</b> ${sel.progs.length===1?"program":"programs"} with DDF</div>`
+   +`<div class="sec"><h2>Programs</h2>`+sel.progs.map(x=>`<button class="li" data-act="prog" data-v="${attr(x.p)}" type="button"><i class="d" style="background:var(--c-${AREAKEY[x.a]})"></i><span>${esc(x.p)}<span class="sub">${esc(x.a)} · ${fmtP(x)}</span></span></button>`).join("")+`</div>`
    +(co.length?`<div class="sec"><h2>Co-funders (${co.length})</h2>`+co.map(c=>`<button class="li" data-act="funder" data-v="${attr(c)}" type="button"><span>${esc(c)}</span></button>`).join("")+`</div>`:"");
 }
 function progList(){
@@ -288,7 +296,7 @@ function update(){
   linkSel=gl.selectAll("line").data(links,d=>d.source+"|"+d.target).join("line");
   linkSel.attr("class",d=>"link"+(d.ff?" ff":"")+(d.w?"":" nd")).attr("stroke-width",d=>wid(d.w,d.ff));
   const nm=x=>{const id=typeof x==="object"?x.id:x;return id===DDF?"DDF":id;};
-  hitSel=gh.selectAll("line").data(links).join("line").attr("class","hit");
+  hitSel=gh.selectAll("line").data(links.filter(l=>!l.ff)).join("line").attr("class","hit");
   hitSel.on("mousemove",(e,d)=>{
     const tot=d.progs.reduce((s,x)=>s+(x.t||0),0);
     tip.innerHTML=`<b>${esc(nm(d.source))} + ${esc(nm(d.target))}</b><br>`+d.progs.map(x=>`${esc(x.p)} (${x.y||"year n/d"}${x.t?`, $${x.t}M`:", size n/d"})`).join("<br>")+(tot?`<br>Combined size: $${+tot.toFixed(1)}M`:"");
@@ -297,9 +305,10 @@ function update(){
   }).on("mouseleave",()=>{tip.style.display="none";refocus();})
   .on("click",(e,d)=>{e.stopPropagation();tip.style.display="none";sel=null;selProg=null;selLink=d;mode="funders";render();});
   nodeSel=gn.selectAll("g.node").data(nodes,d=>d.id).join(en=>{
-    const g=en.append("g");g.append("circle");g.append("text").attr("text-anchor","middle");return g;});
+    const g=en.append("g");g.append("circle");g.append("circle").attr("class","tap");g.append("text").attr("text-anchor","middle");return g;});
   nodeSel.attr("class",d=>"node"+(!d.ddf&&d.progs.length>=2?" mp":"")+(d.ddf?" ddf":(ASSETS[d.id]?"":" na")+" a-"+(new Set(d.progs.map(x=>x.a)).size===1?AREAKEY[d.progs[0].a]:"multi")));
   nodeSel.select("circle").attr("r",R);
+  nodeSel.select("circle.tap").attr("r",d=>Math.max(R(d)+8,18));
   nodeSel.select("text").attr("dy",d=>-(R(d)+4)).text(d=>d.ddf?"DDF":d.id);
   let moved=false;
   nodeSel.call(d3.drag().clickDistance(5)
