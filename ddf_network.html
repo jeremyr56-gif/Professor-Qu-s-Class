@@ -17,6 +17,9 @@ p.sub{margin:0;color:var(--muted);font-size:.875rem;line-height:1.5}
 .about summary:hover{color:var(--fg)}
 .about summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .about p{margin:6px 0 0;line-height:1.5}
+.tlink{flex-basis:100%;font-size:.75rem;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.tlink:hover{color:var(--fg)}
+.tlink:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 .filters label.t{color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:.6875rem}
 .chip{font:inherit;color:var(--muted);background:transparent;border:1px solid var(--rule);padding:4px 10px;cursor:pointer;border-radius:999px}
@@ -100,6 +103,7 @@ svg{width:100%;height:100%;display:block;touch-action:none}
 <div class="filters">
   <div class="grp" id="progChips" role="group" aria-label="DDF program"><label class="t">DDF program</label></div>
   <details class="about" id="about"><summary>About this data</summary><p>Each dot represents a funder that has joined DDF in a multi-funder program. Edge weight sums the total size ($M) of each program a funder shares with DDF (or with another funder, for light lines), not the funder's own contribution, which is mostly undisclosed. Year is the program's launch year; programs with no confirmed start year count as undated. Dot color is the DDF program a funder supports; funders in several programs are gray. Dot size is each funder's total assets in $B (11 funders; most recent figure found, years vary). Hollow dots are funders I could not verify and are drawn at one small size; DDF is fixed. Source data: the "Pooled programs" sheet, compiled from public announcements.</p></details>
+  <a class="tlink" href="https://claude.ai/artifact/UJkVNTnmCHHgMXhuZkoCMv" target="_blank" rel="noopener">How Claude built this network visualization?</a>
   <div class="grp"><label class="t" for="yFrom">Launched</label>
     <select id="yFrom"></select><span>to</span><select id="yTo"></select>
     <label class="und"><input type="checkbox" id="undated" checked> include undated</label></div>
